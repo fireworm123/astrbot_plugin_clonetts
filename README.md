@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/Radiant303/astrbot_plugin_clonetts"><img src="https://img.shields.io/badge/version-v3.0.4-blue" alt="version" /></a>
+  <a href="https://github.com/fireworm123/astrbot_plugin_clonetts"><img src="https://img.shields.io/badge/version-v3.1.0-blue" alt="version" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-green" alt="license" /></a>
   <a href="https://docs.astrbot.app/dev/star/plugin-new.html"><img src="https://img.shields.io/badge/docs-AstrBot-orange" alt="docs" /></a>
 </p>
@@ -67,7 +67,12 @@
 | ------------------------ | -------- | ------- | -------------------------------------------------------------------- |
 | `enable_tts`             | `bool`   | `true`  | 全局 TTS 开关，关闭后不进行任何语音合成                               |
 | `api_key`                | `string` | `""`    | 火山引擎 API Key（控制台 > API Key管理 获取）**（必填）**             |
-| `voice_type`             | `string` | `""`    | 克隆音色 ID（Speaker ID）**（必填）**                               |
+| `voice_type`             | `string` | `""`    | 主音色 ID（Speaker ID，默认用于中文）**（必填）**                     |
+| `ja_voice_type`          | `string` | `""`    | 日文专用音色 ID（可选，留空则复用 `voice_type`；声音复刻 2.0 区分中/日音色时填此处） |
+| `language_mode`          | `string` | `"auto"`| 语种模式：`auto`（含日文假名走 `ja`，否则 `zh-cn`）、`zh-cn`、`ja`、`crosslingual`、`none` |
+| `resource_id`            | `string` | `"auto"`| 火山引擎资源 ID：`auto`（`S_` 开头走 `seed-icl-2.0`，其余 `seed-tts-2.0`）或手动指定 |
+| `zh_text_ja_voice`       | `bool`   | `false` | 开启“先显示中文，再发送日语语音”模式（回复中文时自动翻译成口语日语并紧接发送日语语音） |
+| `ja_translate_style`     | `string` | `""`    | 日语翻译语气/人设补充（可选，如“温柔礼貌”“元气口语”“傲娇”）          |
 | `speed_ratio`            | `int`    | `0`     | 语速，范围 `-50` ~ `100`（`0`=正常，`100`=2 倍，`-50`=0.5 倍）       |
 | `loudness_rate`          | `int`    | `0`     | 音量，范围 `-50` ~ `100`（`0`=正常，`100`=2 倍，`-50`=0.5 倍）       |
 | `sample_rate`            | `int`    | `24000` | 采样率，可选：`8000`/`16000`/`22050`/`24000`/`32000`/`44100`/`48000` |
@@ -91,6 +96,12 @@
 ### 2. 工具模式（AI 主动触发）
 
 当 `enable_llm_tool` 开启时，AI 可以在对话中意识到自己具有 `clone_tts` 工具。它会根据语境主动决定是否使用语音回复。
+
+### 3. 日语语音与「先显示中文，再发送日语语音」
+
+1. **直接发送日语**：默认 `language_mode = auto`，检测到文本包含日文假名时自动以 `explicit_language = "ja"` 合成语音；若你的声音复刻 2.0 同时准备了中文与日语两个音色，可将日语克隆音色 ID 填到 `ja_voice_type` 实现双音色自动切换（留空则复用 `voice_type`）。
+2. **先发中文，再发日语语音**：开启 `zh_text_ja_voice = true` 后，当机器人回复中文时，插件会先自动翻译为自然口语日语并合成日语语音，随后先发送原中文文字消息、再紧接着发送日语语音（两条独立消息，避免 QQ / `aiocqhttp` 文本与语音混发报错；翻译或合成失败时自动回退保留原中文）。
+3. **火山引擎声音复刻 2.0 语种提示**：按火山引擎官方文档，`seed-icl-2.0` 暂不支持跨语种合成；使用日语语音时，对应的复刻 2.0 音色需为日语参考音频训练（`model_type=5`），或选用支持日语的官方 2.0 预设音色 / 切换 `resource_id` 至 `seed-icl-1.0`。
 
 ---
 

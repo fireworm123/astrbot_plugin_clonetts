@@ -6,7 +6,34 @@
     },
     "voice_type": {
         "type": "string",
-        "description": "音色 ID（在火山引擎控制台获取）",
+        "description": "主音色 ID（默认用于中文；在火山引擎控制台获取）",
+        "default": ""
+    },
+    "ja_voice_type": {
+        "type": "string",
+        "description": "日文专用音色 ID（可选，留空则复用主音色 voice_type；声音复刻 2.0 区分中/日音色时请填此处）",
+        "default": ""
+    },
+    "language_mode": {
+        "type": "string",
+        "description": "语种模式（auto：含日文假名走 ja，否则走 zh-cn；crosslingual：多语种前端，仅 ICL 1.0；none：不指定）",
+        "options": ["auto", "zh-cn", "ja", "crosslingual", "none"],
+        "default": "auto"
+    },
+    "resource_id": {
+        "type": "string",
+        "description": "火山引擎资源 ID（auto：S_ 开头走 seed-icl-2.0，其余走 seed-tts-2.0）",
+        "options": ["auto", "seed-icl-2.0", "seed-icl-1.0", "seed-tts-2.0", "seed-tts-1.0"],
+        "default": "auto"
+    },
+    "zh_text_ja_voice": {
+        "type": "bool",
+        "description": "先显示中文，再发送日语语音（开启后回复中文时会自动翻译成口语日语并紧接发送日语语音）",
+        "default": false
+    },
+    "ja_translate_style": {
+        "type": "string",
+        "description": "日语翻译语气/人设补充（可选，如“温柔礼貌”“元气口语”“傲娇”，留空则按自然口语翻译）",
         "default": ""
     },
     "speed_ratio": {
